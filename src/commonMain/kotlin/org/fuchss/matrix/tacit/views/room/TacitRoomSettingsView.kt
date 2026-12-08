@@ -15,7 +15,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import de.connect2x.trixnity.core.model.events.m.room.JoinRulesEventContent
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.VerticalScrollbar
 import de.connect2x.trixnity.messenger.compose.view.common.ErrorView
@@ -120,6 +119,9 @@ private fun DmRoomSettings(
 
             RoomSettingsNotifications(roomSettingsViewModel.roomSettingsNotificationsViewModel)
 
+            HorizontalDivider(color = MaterialTheme.tacit.border)
+            RoomSettingsSecurity(roomSettingsViewModel.roomSettingsSecurityViewModel)
+
             DmUserVerificationSection(
                 entries = roomSettingsViewModel.dmVerificationEntries.collectAsState().value,
                 onOpenVerification = roomSettingsViewModel::openDmVerification,
@@ -168,7 +170,6 @@ private fun SettingsScrollableContent(
 @Composable
 private fun RoomIdentityAndSecuritySections(
     roomSettingsViewModel: RoomSettingsViewModel,
-    joinRule: JoinRulesEventContent.JoinRule?,
 ) {
     ChangeRoomAvatar(roomSettingsViewModel.changeRoomAvatarViewModel)
     RoomSettingsName(roomSettingsViewModel.roomSettingsNameViewModel)
@@ -178,23 +179,19 @@ private fun RoomIdentityAndSecuritySections(
     val showRoomAliasSettings = roomAliasViewModel.showRoomAliasSettings.collectAsState().value
     if (showRoomAliasSettings) RoomSettingsAlias(roomAliasViewModel)
 
-    if (joinRule == JoinRulesEventContent.JoinRule.Public) {
-        HorizontalDivider(color = MaterialTheme.tacit.border)
-        RoomSettingsSecurity(roomSettingsViewModel.roomSettingsSecurityViewModel)
-    }
+    HorizontalDivider(color = MaterialTheme.tacit.border)
+    RoomSettingsSecurity(roomSettingsViewModel.roomSettingsSecurityViewModel)
 }
 
 @Composable
 private fun ColumnScope.CommonRoomSections(
     roomSettingsViewModel: RoomSettingsViewModel,
-    joinRule: JoinRulesEventContent.JoinRule?,
     leaveWarningOpen: Boolean,
     includeNotifications: Boolean,
     includeHistoryVisibility: Boolean,
 ) {
     RoomIdentityAndSecuritySections(
         roomSettingsViewModel = roomSettingsViewModel,
-        joinRule = joinRule,
     )
 
     if (includeNotifications) {
@@ -340,7 +337,6 @@ private fun WarningSettingsDevInfoAction(
 @Composable
 private fun GroupRoomSettingsContent(
     roomSettingsViewModel: RoomSettingsViewModel,
-    joinRule: JoinRulesEventContent.JoinRule?,
     leaveRoomWarningOpen: Boolean,
     scroll: ScrollState,
 ) {
@@ -352,8 +348,7 @@ private fun GroupRoomSettingsContent(
     ) {
         CommonRoomSections(
             roomSettingsViewModel = roomSettingsViewModel,
-            joinRule = joinRule,
-            leaveWarningOpen = leaveRoomWarningOpen,
+                leaveWarningOpen = leaveRoomWarningOpen,
             includeNotifications = true,
             includeHistoryVisibility = true,
         )
@@ -363,7 +358,6 @@ private fun GroupRoomSettingsContent(
 @Composable
 private fun GuildSettingsContent(
     roomSettingsViewModel: RoomSettingsViewModel,
-    joinRule: JoinRulesEventContent.JoinRule?,
     leaveWarningOpen: Boolean,
     scroll: ScrollState,
 ) {
@@ -379,8 +373,7 @@ private fun GuildSettingsContent(
     ) {
         CommonRoomSections(
             roomSettingsViewModel = roomSettingsViewModel,
-            joinRule = joinRule,
-            leaveWarningOpen = leaveWarningOpen,
+                leaveWarningOpen = leaveWarningOpen,
             includeNotifications = false,
             includeHistoryVisibility = false,
         )
@@ -395,7 +388,6 @@ private fun GroupRoomSettings(
     val i18n = DI.get<TacitI18nView>()
     val error = roomSettingsViewModel.error.collectAsState().value
     val leaveRoomWarningOpen = roomSettingsViewModel.leaveRoomWarningOpen.collectAsState().value
-    val joinRule = roomSettingsViewModel.roomSettingsJoinRulesViewModel.joinRule.collectAsState().value
     val scroll = rememberScrollState()
 
     TacitExtrasPaneHeader(
@@ -412,8 +404,7 @@ private fun GroupRoomSettings(
     ) {
         GroupRoomSettingsContent(
             roomSettingsViewModel = roomSettingsViewModel,
-            joinRule = joinRule,
-            leaveRoomWarningOpen = leaveRoomWarningOpen,
+                leaveRoomWarningOpen = leaveRoomWarningOpen,
             scroll = scroll,
         )
     }
@@ -427,7 +418,6 @@ private fun GuildSettings(
     val i18n = DI.get<TacitI18nView>()
     val error = roomSettingsViewModel.error.collectAsState().value
     val leaveWarningOpen = roomSettingsViewModel.leaveRoomWarningOpen.collectAsState().value
-    val joinRule = roomSettingsViewModel.roomSettingsJoinRulesViewModel.joinRule.collectAsState().value
     val scroll = rememberScrollState()
     val warningAccent = MaterialTheme.tacit.warningBorder
     val warningContainer = MaterialTheme.tacit.warningBg
@@ -464,8 +454,7 @@ private fun GuildSettings(
             }
             GuildSettingsContent(
                 roomSettingsViewModel = roomSettingsViewModel,
-                joinRule = joinRule,
-                leaveWarningOpen = leaveWarningOpen,
+                        leaveWarningOpen = leaveWarningOpen,
                 scroll = scroll,
             )
         }

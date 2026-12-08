@@ -18,6 +18,7 @@ Based on Tammy 26.12.1.
 
 - Updated to Tammy 26.12.1 (Trixnity Messenger 4.12.1); Tacit keeps its own imprint and privacy links instead of Tammy's new ones
 - Browse Rooms only offers "Join" for rooms you can actually join (public rooms, or restricted rooms you are allowed into through a room you are in); invite-only rooms and rooms you are banned from show as not joinable, and public rooms you left can be joined again
+- Room, space and direct-message settings always show the encryption section; for public rooms the switch is disabled and says why
 
 ### Fixed
 
