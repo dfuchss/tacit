@@ -48,10 +48,15 @@ fun String.substringAfterMarkdownFrontMatter(): String {
     return this.substringAfter("---").substringAfter("---")
 }
 
-val privacyInfo =
+val privacyInfoGerman =
     File("website/content/privacy.de-DE.md").readText().substringAfterMarkdownFrontMatter()
-val imprint =
+val privacyInfoEnglish =
+    File("website/content/privacy.en-US.md").readText().substringAfterMarkdownFrontMatter()
+
+val imprintGerman =
     File("website/content/imprint.de-DE.md").readText().substringAfterMarkdownFrontMatter()
+val imprintEnglish =
+    File("website/content/imprint.en-US.md").readText().substringAfterMarkdownFrontMatter()
 
 group = "org.fuchss.matrix"
 version = appSuffixedVersion
@@ -103,8 +108,10 @@ registerMultiplatformLicensesTasks { licenseTask, target, variant ->
                 override val appId: String = "$appId"
                 override val oAuth2ClientUrl: String = "$appHomepage"
                 override val licenses: String = $quotes$licencesString$quotes
-                override val privacyInfo: String = $quotes$privacyInfo$quotes
-                override val imprint: String = $quotes$imprint$quotes
+                override val privacyInfoEnglish: String = $quotes$privacyInfoEnglish$quotes
+                override val privacyInfoGerman: String = $quotes$privacyInfoGerman$quotes
+                override val imprintEnglish: String = $quotes$imprintEnglish$quotes
+                override val imprintGerman: String = $quotes$imprintGerman$quotes
             }
         """.trimIndent()
                 outputFile.asFile.apply {
@@ -660,13 +667,14 @@ flatpak {
 
     flatpakDependencies.set(
         mapOf(
-            "runtime/org.freedesktop.Sdk/x86_64/25.08" to "b90ed309cc1d505dea48b6a2121c5dcfac22868120eee643b0596d31f96b9bb8",
-            "runtime/org.freedesktop.Platform.GL.default/x86_64/25.08" to "bcfd828b0c4739753cadb31964f8c1b0f90c8d2bed79bda2c2760438eb48c4b3",
-            "runtime/org.freedesktop.Sdk.Locale/x86_64/25.08" to "f9c16fbfae8deef61444ffc222c3bf03309cef5a78041c3fcb81644edbe0b678",
-            "runtime/org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra" to "3f422b5306e0c1a1c6855fb36eeff26237d9d9c9a0abcb6d35bd9555ea75efed",
-            "runtime/org.freedesktop.Platform.GL.default/x86_64/25.08-extra" to "37b03bfd88271f49ba6eaa00c07155716870497c66759972bc81d67153e35138",
-            "runtime/org.freedesktop.Platform/x86_64/25.08" to "bd44a6230581917d04f89812a4c21090c304d390edb73995af1c2f9fd8abf4e8",
-            "runtime/org.freedesktop.Platform.Locale/x86_64/25.08" to "084eff7344f995ade230f234d74e3ee0af227eacff65f2d72cec25078783b03f",
+            "runtime/org.freedesktop.Sdk/x86_64/26.08" to "70c90e913d4355dc4295e354e5ea9e163317782fbbf9795ece52f96079637dce",
+            "runtime/org.freedesktop.Platform.GL.default/x86_64/26.08" to "6e13eeacd3ed93efc87c7650b7eceae608b0cf9b755508f93fa855604c0e50f1",
+            "runtime/org.freedesktop.Sdk.Locale/x86_64/26.08" to "5ad2efc5ffbda167096839e410e65208212661dfa0a1fa10fd05eb24c90bc919",
+            "runtime/org.freedesktop.Platform.codecs-extra/x86_64/26.08-extra" to "489bb3dc0967e14c50213a9b64724fa2ff16e41a592af1191e779979257e8db2",
+            "runtime/org.freedesktop.Platform.amd.amf/x86_64/26.08" to "795f3ee9b5658ab88a387ac1695fe9da3e14440f9af011816d9588510771e34f",
+            "runtime/org.freedesktop.Platform.GL.default/x86_64/26.08-extra" to "1e76ee77484e8429c4324539f9994133cd1adee577534193e85ebf5055f3242f",
+            "runtime/org.freedesktop.Platform/x86_64/26.08" to "55c0997eecae4eeeb6701b6f95c830388eee17280bb4d9e48f5e50368200188b",
+            "runtime/org.freedesktop.Platform.Locale/x86_64/26.08" to "557338797c901f501857b534e7b6433289e1183535e2280726acf4557693098c",
         )
     )
 

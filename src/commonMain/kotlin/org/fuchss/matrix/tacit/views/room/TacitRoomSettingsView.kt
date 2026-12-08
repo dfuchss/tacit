@@ -168,7 +168,7 @@ private fun SettingsScrollableContent(
 @Composable
 private fun RoomIdentityAndSecuritySections(
     roomSettingsViewModel: RoomSettingsViewModel,
-    joinRule: JoinRulesEventContent.JoinRule,
+    joinRule: JoinRulesEventContent.JoinRule?,
 ) {
     ChangeRoomAvatar(roomSettingsViewModel.changeRoomAvatarViewModel)
     RoomSettingsName(roomSettingsViewModel.roomSettingsNameViewModel)
@@ -187,7 +187,7 @@ private fun RoomIdentityAndSecuritySections(
 @Composable
 private fun ColumnScope.CommonRoomSections(
     roomSettingsViewModel: RoomSettingsViewModel,
-    joinRule: JoinRulesEventContent.JoinRule,
+    joinRule: JoinRulesEventContent.JoinRule?,
     leaveWarningOpen: Boolean,
     includeNotifications: Boolean,
     includeHistoryVisibility: Boolean,
@@ -340,7 +340,7 @@ private fun WarningSettingsDevInfoAction(
 @Composable
 private fun GroupRoomSettingsContent(
     roomSettingsViewModel: RoomSettingsViewModel,
-    joinRule: JoinRulesEventContent.JoinRule,
+    joinRule: JoinRulesEventContent.JoinRule?,
     leaveRoomWarningOpen: Boolean,
     scroll: ScrollState,
 ) {
@@ -363,7 +363,7 @@ private fun GroupRoomSettingsContent(
 @Composable
 private fun GuildSettingsContent(
     roomSettingsViewModel: RoomSettingsViewModel,
-    joinRule: JoinRulesEventContent.JoinRule,
+    joinRule: JoinRulesEventContent.JoinRule?,
     leaveWarningOpen: Boolean,
     scroll: ScrollState,
 ) {

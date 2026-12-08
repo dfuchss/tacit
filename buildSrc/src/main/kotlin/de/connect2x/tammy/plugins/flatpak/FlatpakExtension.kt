@@ -1,6 +1,5 @@
 package de.connect2x.tammy.plugins.flatpak
 
-import javax.inject.Inject
 import org.gradle.api.file.Directory
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.file.RegularFile
@@ -11,6 +10,7 @@ import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.TaskContainer
 import org.gradle.api.tasks.bundling.Zip
 import org.gradle.kotlin.dsl.*
+import javax.inject.Inject
 
 abstract class FlatpakExtension
 @Inject
@@ -30,7 +30,7 @@ constructor(
             .convention("https://dl.flathub.org/repo/flathub.flatpakrepo")
     val flatpakRuntime = objectFactory.property<String>().convention("org.freedesktop.Platform")
     val flatpakSdk = objectFactory.property<String>().convention("org.freedesktop.Sdk")
-    val flatpakRuntimeVersion = objectFactory.property<String>().convention("25.08")
+    val flatpakRuntimeVersion = objectFactory.property<String>().convention("26.08")
     val flatpakDependencies = objectFactory.mapProperty<String, String>()
     val flatpakCacheDirectory =
         objectFactory

@@ -22,7 +22,7 @@ import de.connect2x.trixnity.messenger.viewmodel.media.AudioRecorderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.media.MediaPlayerViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.RoomRouter
 import de.connect2x.trixnity.messenger.viewmodel.room.RoomViewModel
-import de.connect2x.trixnity.messenger.viewmodel.room.call.CallControlViewModel
+import de.connect2x.trixnity.messenger.viewmodel.room.call.RoomCallButtonViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.settings.ExtrasRouter
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.*
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.*
@@ -321,7 +321,20 @@ class RoomListElementViewModelMock(
     override val isLeave: StateFlow<Boolean?> = MutableStateFlow(false)
     override val isKnock: StateFlow<Boolean?> = MutableStateFlow(false)
     override val isPublic: StateFlow<Boolean?> = MutableStateFlow(isPublic)
+    @Deprecated("Deprecated due to the addition of lastEventViewModel, allowing for flexible last message calculation depending on the event")
     override val lastMessage: StateFlow<String?> = MutableStateFlow(lastMessage)
+    override val lastEventViewModel: StateFlow<BaseTimelineElementHolderViewModel?> = MutableStateFlow(
+        lastMessage?.let {
+            TimelineElementHolderViewModelMock(
+                sender = null,
+                element = TextMessageViewModelMock(it),
+                formattedTime = time ?: "",
+                isByMe = false,
+                showSender = false,
+                isFirstInUserSequence = true,
+            )
+        }
+    )
     override val usersTyping: StateFlow<String?> = MutableStateFlow(null)
     override val presence: StateFlow<Presence?> = MutableStateFlow(presence)
     override val roomId: RoomId = RoomId(Random.nextString(12))
@@ -571,7 +584,7 @@ class RoomHeaderViewModelMock(locale: Locale) : RoomHeaderViewModel {
     override val knockingMembersCount: StateFlow<Int> = MutableStateFlow(0)
 
     @TrixnityMessengerCallApi
-    override val call: CallControlViewModel? = null
+    override val call: RoomCallButtonViewModel? = null
     override val error: StateFlow<String?> = MutableStateFlow(null)
     override val isUserBlocked: StateFlow<Boolean> = MutableStateFlow(false)
     override val isDirectChat: StateFlow<Boolean> = MutableStateFlow(false)
@@ -650,7 +663,7 @@ class InputAreaViewModelModelMock : InputAreaViewModel {
 }
 
 class TimelineElementHolderViewModelMock(
-    sender: UserInfoElement,
+    sender: UserInfoElement?,
     element: TimelineElementViewModel<*>,
     override val formattedTime: String,
     override val isByMe: Boolean,
@@ -668,6 +681,7 @@ class TimelineElementHolderViewModelMock(
     override val canBeRepliedTo: StateFlow<Boolean> = MutableStateFlow(false)
     override val canBeReported: StateFlow<Boolean> = MutableStateFlow(false)
     override val highlight: StateFlow<Boolean> = MutableStateFlow(false)
+    override val trustState: StateFlow<TimelineElementHolderViewModel.TrustState?> = MutableStateFlow(null)
     override val isRead: StateFlow<Boolean> = MutableStateFlow(true)
     override val readers: StateFlow<List<UserInfoElement>?> = MutableStateFlow(listOf())
     override val isReplaced: StateFlow<Boolean> = MutableStateFlow(false)
@@ -744,7 +758,7 @@ class ImageMessageViewModelMock(
     override val width: Int,
 ) : RoomMessageTimelineElementViewModel.FileBased.Image {
     override val thumbnail: StateFlow<ByteArray?> = MutableStateFlow(thumbnail)
-    override val thumbnailLoading: StateFlow<Boolean> = MutableStateFlow(false)
+    override val thumbnailLoadingProgress: StateFlow<FileTransferProgressElement?> = MutableStateFlow(null)
     override val thumbnailWidth: Int? = null
     override val thumbnailHeight: Int? = null
     override val thumbnailAutoDownloadLimit: Long = 0L

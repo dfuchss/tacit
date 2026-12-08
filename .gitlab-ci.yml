@@ -11,6 +11,9 @@ stages:
   - check
   - publish
 
+variables:
+  YARN_CACHE_FOLDER: "$CI_PROJECT_DIR/.yarn-cache/$CI_JOB_ID"
+
 .if-merge-request: &if-merge-request
   - if: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
 

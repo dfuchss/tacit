@@ -89,6 +89,7 @@ class TacitFlatMessageView : MessageBubbleView {
         isPreview: Boolean,
         isMentioned: Boolean,
         index: Int,
+        showTrustState: Boolean,
         content: @Composable (showActionMenu: () -> Unit) -> Unit,
     ) {
         val uiState = rememberTacitFlatMessageUiState(holder)
@@ -117,8 +118,9 @@ class TacitFlatMessageView : MessageBubbleView {
         isMentioned: Boolean,
         index: Int,
         messageBubbleStyle: SurfaceStyle,
+        showTrustState: Boolean,
         content: @Composable (showActionMenu: () -> Unit) -> Unit,
-    ) = create(holder, needsMaxWidth, additionalContextActions, isPreview, isMentioned, index, content)
+    ) = create(holder, needsMaxWidth, additionalContextActions, isPreview, isMentioned, index, showTrustState, content)
 }
 
 @Composable

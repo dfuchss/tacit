@@ -7,12 +7,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.RedactedMessageTimelineElementView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.RedactedMessageTimelineElementViewImpl
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.RedactedStateTimelineElementView
+import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.RedactedStateTimelineElementViewImpl
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.TimelineElementView
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.element.message.bubble.ReferencedMessagePill
 import de.connect2x.trixnity.messenger.i18n.I18n
@@ -22,6 +25,7 @@ import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.Redacted
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.RedactedTimelineElementViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementHolderViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.elements.TimelineElementViewModel
+import de.connect2x.trixnity.messenger.viewmodel.roomlist.RoomListElementViewModel
 import kotlin.reflect.KClass
 import org.fuchss.matrix.tacit.tacit
 
@@ -32,6 +36,9 @@ import org.fuchss.matrix.tacit.tacit
 internal sealed class TacitHiddenRedactedTimelineElementView<T> : TimelineElementView<T>
     where T : TimelineElementViewModel<*>, T : RedactedTimelineElementViewModel {
 
+    /** Upstream view, used where Tacit does not hide the redaction (the room list preview). */
+    protected abstract val upstream: TimelineElementView<T>
+
     override suspend fun waitFor(element: T) = Unit
 
     override fun isFocusable(): Boolean = false
@@ -40,7 +47,18 @@ internal sealed class TacitHiddenRedactedTimelineElementView<T> : TimelineElemen
     override fun createInTimeline(holder: BaseTimelineElementHolderViewModel, element: T, index: Int) = Unit
 
     @Composable
-    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: T, index: Int) = Unit
+    override fun createAsPreview(holder: TimelineElementHolderViewModel, element: T) = Unit
+
+    @Composable
+    override fun createInMetadata(holder: TimelineElementHolderViewModel, element: T) = Unit
+
+    @Composable
+    override fun createPreviewInRoomList(
+        roomListElementViewModel: RoomListElementViewModel,
+        holder: BaseTimelineElementHolderViewModel,
+        element: T,
+        style: TextStyle,
+    ) = upstream.createPreviewInRoomList(roomListElementViewModel, holder, element, style)
 
     @Composable
     override fun createReplyInTimeline(
@@ -66,6 +84,8 @@ internal sealed class TacitHiddenRedactedTimelineElementView<T> : TimelineElemen
         RedactedMessageTimelineElementView {
         override val supports: KClass<RedactedMessageTimelineElementViewModel> =
             RedactedMessageTimelineElementViewModel::class
+        override val upstream: TimelineElementView<RedactedMessageTimelineElementViewModel> =
+            RedactedMessageTimelineElementViewImpl()
     }
 
     object State :
@@ -73,6 +93,8 @@ internal sealed class TacitHiddenRedactedTimelineElementView<T> : TimelineElemen
         RedactedStateTimelineElementView {
         override val supports: KClass<RedactedStateTimelineElementViewModel> =
             RedactedStateTimelineElementViewModel::class
+        override val upstream: TimelineElementView<RedactedStateTimelineElementViewModel> =
+            RedactedStateTimelineElementViewImpl()
     }
 }
 

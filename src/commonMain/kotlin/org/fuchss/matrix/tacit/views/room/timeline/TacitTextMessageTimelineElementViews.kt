@@ -74,9 +74,9 @@ internal abstract class TacitDelegatingTextTimelineElementView<T : RoomMessageTi
     override fun createAsPreview(
         holder: TimelineElementHolderViewModel,
         element: T,
-        index: Int,
     ) {
-        TacitTextBasedRoomMessageTimelineElementView(holder, element, isPreview = true, index = index)
+        // Upstream renders previews with index 0 since TM 4.12; it only feeds the a11y collection info.
+        TacitTextBasedRoomMessageTimelineElementView(holder, element, isPreview = true, index = 0)
     }
 
     @Composable

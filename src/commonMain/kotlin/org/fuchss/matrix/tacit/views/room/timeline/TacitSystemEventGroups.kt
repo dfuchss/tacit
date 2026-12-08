@@ -442,7 +442,7 @@ private fun QuietSystemEvent(holder: TimelineElementHolderViewModel, index: Int,
         // The pill's tooltip only repeats its text.
         WithoutTooltips {
             if (grouped && element is MemberStateTimelineElementViewModel) {
-                DI.get<TimelineElementViewSelector>().createAsPreview(holder, element, index)
+                DI.get<TimelineElementViewSelector>().createAsPreview(holder, element)
             } else {
                 TimelineElementHolderSwitch(holder, index)
             }

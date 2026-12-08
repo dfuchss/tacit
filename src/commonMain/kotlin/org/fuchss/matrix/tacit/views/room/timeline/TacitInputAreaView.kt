@@ -7,7 +7,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mood
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -22,9 +25,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.connect2x.trixnity.messenger.compose.view.DI
 import de.connect2x.trixnity.messenger.compose.view.collectAsTextFieldState
+import de.connect2x.trixnity.messenger.compose.view.common.Tooltip
+import de.connect2x.trixnity.messenger.compose.view.common.modifier.expandable
+import de.connect2x.trixnity.messenger.compose.view.i18n.I18nView
 import de.connect2x.trixnity.messenger.compose.view.get
 import de.connect2x.trixnity.messenger.compose.view.room.timeline.*
 import de.connect2x.trixnity.messenger.compose.view.theme.components
+import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedIconButton
 import de.connect2x.trixnity.messenger.compose.view.theme.components.ThemedSurface
 import de.connect2x.trixnity.messenger.viewmodel.room.ImagePackViewModel
 import de.connect2x.trixnity.messenger.viewmodel.room.timeline.InputAreaViewModel
@@ -276,7 +283,7 @@ class TacitInputAreaView : InputAreaView {
                         // Bottom-aligned so the buttons stay next to the last line of a multi-line draft.
                         if (showStickerButton && stickerPacks != null) {
                             Box(Modifier.align(Alignment.Bottom), contentAlignment = Alignment.Center) {
-                                StickerButton(stickerPacks, stickersOpen)
+                                TacitStickerButton(stickersOpen)
                             }
                         }
                         Box(Modifier.align(Alignment.Bottom), contentAlignment = Alignment.Center) {
@@ -307,6 +314,24 @@ class TacitInputAreaView : InputAreaView {
 /** Stickers need the feature, the permission to write and a new message: an edit cannot turn into a sticker. */
 internal fun isStickerButtonVisible(hasStickerPacks: Boolean, canSendMessages: Boolean, isEdit: Boolean): Boolean =
     hasStickerPacks && canSendMessages && !isEdit
+
+/**
+ * Toggles Tacit's sticker panel. TM 4.12 dropped its `StickerButton` and moved stickers into the emoji panel behind
+ * [EmojiButton]; this is that button (same icon, style and toggle) with the sticker label.
+ */
+@Composable
+private fun TacitStickerButton(stickersOpen: MutableState<Boolean>) {
+    val label = DI.get<I18nView>().commonSticker()
+    Tooltip({ Text(label) }) {
+        ThemedIconButton(
+            onClick = { stickersOpen.value = !stickersOpen.value },
+            modifier = Modifier.expandable(stickersOpen),
+            style = MaterialTheme.components.commonIconButton,
+        ) {
+            Icon(Icons.Default.Mood, label)
+        }
+    }
+}
 
 /** Upstream's [StickerPackPicker] in a Tacit card above the input row, like the autocomplete list. */
 @Composable

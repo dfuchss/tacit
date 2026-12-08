@@ -19,6 +19,23 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Security
 
+## 26.12.1
+
+### Changed
+
+- Update Trixnity Messenger to 4.12.1
+
+## 26.12.0
+
+### Changed
+
+- Use new imprint and privacy policy content
+- Update Trixnity Messenger to 4.12.0
+
+### Fixed
+
+- Isolate the Yarn cache per CI job
+
 ## 26.11.0
 
 ### Added
