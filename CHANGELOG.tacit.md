@@ -13,6 +13,7 @@ Based on Tammy 26.12.1.
 ### Added
 
 - Categories and channels follow the order the space admins set for the space (`m.space.child` order) unless you arranged the categories yourself; channels without such an order are sorted by name
+- The message info view explains why a message's sender or key is not trusted
 
 ### Changed
 

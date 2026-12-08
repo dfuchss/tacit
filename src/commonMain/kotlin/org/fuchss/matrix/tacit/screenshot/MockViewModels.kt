@@ -671,6 +671,7 @@ class TimelineElementHolderViewModelMock(
     isFirstInUserSequence: Boolean,
     reactions: Map<String, Int> = mapOf(),
     repliedElement: TimelineElementHolderViewModel? = null,
+    trustState: TimelineElementHolderViewModel.TrustState? = null,
 ) : TimelineElementHolderViewModel {
     override val key: String = Random.nextString(12)
     override val roomId: RoomId = selectedRoom
@@ -681,7 +682,7 @@ class TimelineElementHolderViewModelMock(
     override val canBeRepliedTo: StateFlow<Boolean> = MutableStateFlow(false)
     override val canBeReported: StateFlow<Boolean> = MutableStateFlow(false)
     override val highlight: StateFlow<Boolean> = MutableStateFlow(false)
-    override val trustState: StateFlow<TimelineElementHolderViewModel.TrustState?> = MutableStateFlow(null)
+    override val trustState: StateFlow<TimelineElementHolderViewModel.TrustState?> = MutableStateFlow(trustState)
     override val isRead: StateFlow<Boolean> = MutableStateFlow(true)
     override val readers: StateFlow<List<UserInfoElement>?> = MutableStateFlow(listOf())
     override val isReplaced: StateFlow<Boolean> = MutableStateFlow(false)

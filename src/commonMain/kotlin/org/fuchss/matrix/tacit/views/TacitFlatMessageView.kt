@@ -101,6 +101,7 @@ class TacitFlatMessageView : MessageBubbleView {
             isPreview = isPreview,
             isMentioned = isMentioned,
             index = index,
+            showTrustState = showTrustState,
             content = content,
         )
     }
@@ -132,6 +133,7 @@ private fun TacitFlatMessageContainer(
     isPreview: Boolean,
     isMentioned: Boolean,
     index: Int,
+    showTrustState: Boolean,
     content: @Composable (showActionMenu: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -354,6 +356,7 @@ private fun TacitFlatMessageContainer(
                                         // right behind short text instead, so the corner is not consistent.)
                                         needsMaxWidth = true,
                                         isMentioned = isMentioned,
+                                        showTrustState = showTrustState,
                                         showActionMenu = menuState::openActionMenu,
                                         content = { showMenu ->
                                             Box(Modifier.fillMaxWidth()) { content(showMenu) }
