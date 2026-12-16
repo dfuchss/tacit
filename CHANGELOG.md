@@ -11,13 +11,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Changed
 
+- Update Trixnity Messenger to 4.13.0
+
 ### Deprecated
 
 ### Removed
 
 ### Fixed
 
-- Internal: iOS release keychain handling 
+- Internal: iOS release keychain handling
 - Internal: make gradle scripts compatible with the configuration cache
 
 ### Security
