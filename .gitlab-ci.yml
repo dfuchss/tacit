@@ -86,6 +86,8 @@ compile:windows-x64:
 
 compile:macos-arm64:
   stage: compile
+  # The iOS release job shares this group because both jobs update the user's keychain search list.
+  resource_group: macos-signing
   interruptible: true
   tags: [ "c2x","mac","arm64","shell","medium" ]
   timeout: 30m
@@ -100,14 +102,32 @@ compile:macos-arm64:
       - "build/compose"
   before_script:
     - echo $APPLE_KEYCHAIN_FILE_BASE64 | base64 --decode > apple_keychain.keychain
-    - security list-keychains -d user -s "$(realpath apple_keychain.keychain)"
-    - security unlock-keychain -p $APPLE_KEYCHAIN_PASSWORD "$(realpath apple_keychain.keychain)"
+    - |
+      job_keychain="$(realpath apple_keychain.keychain)"
+      current_list="$(security list-keychains -d user)"
+      keychains=()
+      while IFS= read -r line; do
+        # security prints one quoted path per line. Capture the path, including any spaces.
+        if [[ "$line" =~ ^[[:space:]]*\"(.*)\"[[:space:]]*$ ]]; then
+          path_entry="${BASH_REMATCH[1]}"
+          # Keep the original order. The job keychain will be added once at the end.
+          [[ "$path_entry" == "$job_keychain" ]] || keychains+=("$path_entry")
+        elif [[ -n "$line" ]]; then
+          # Stop before rewriting the list if we cannot account for an existing entry.
+          echo "Unexpected security list-keychains output" >&2
+          exit 1
+        fi
+      done <<< "$current_list"
+      # -s replaces the entire search list. Pass each preserved path as a separate argument.
+      security list-keychains -d user -s "${keychains[@]}" "$job_keychain"
+    - security unlock-keychain -p "$APPLE_KEYCHAIN_PASSWORD" "$(realpath apple_keychain.keychain)"
     - security set-keychain-settings -t 600 "$(realpath apple_keychain.keychain)"
   script:
     - ./gradlew
       uploadPlatformDistributable
       --stacktrace
   after_script:
+    # Deleting this job's keychain also removes its search-list entry.
     - security delete-keychain "$(realpath apple_keychain.keychain)"
 
 compile:web:
@@ -287,6 +307,7 @@ publish:release:playstore:
 
 publish:release:ios:
   stage: publish
+  resource_group: macos-signing
   interruptible: true
   tags: [ "c2x","mac","arm64","shell","medium" ]
   timeout: 2h
@@ -308,9 +329,9 @@ publish:release:ios:
     - xcodebuild -version # might help to identify differences in local and remote XCode versions
   script:
     - ./gradlew iosMarketingVersion
-    - fastlane ios beta --verbose
+    - IOS_KEYCHAIN_PASSWORD="$(openssl rand -hex 32)" fastlane ios beta
   after_script:
-    - fastlane ios cleanup --verbose # removes fastlane setup like the temp keychain
+    - fastlane ios cleanup --verbose
     - rm tammy.mobileprovision dev.cer dev.p12 dist.cer dist.p12 AuthKey_9C3783X4A3.p8
 
 publish:release:gitlab:

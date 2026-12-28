@@ -74,17 +74,29 @@ platform :android do
 end
 
 platform :ios do
+    ci_keychain_name = -> { "tammy-ios-#{ENV.fetch('CI_JOB_ID')}" }
+
     lane :beta do
-        setup_ci(
+        keychain_name = ci_keychain_name.call
+        keychain_password = ENV.fetch("IOS_KEYCHAIN_PASSWORD")
+        UI.user_error!("Empty iOS keychain password") if keychain_password.empty?
+        create_keychain(
+            name: keychain_name,
+            password: keychain_password,
+            default_keychain: false,
+            unlock: true,
+            lock_when_sleeps: true,
             timeout: 1200, # 20 mins
-            keychain_name: "ios_keychain"
+            add_to_search_list: true,
+            require_create: true
         )
         sync_code_signing(
             type: "appstore",
             readonly: true,
             git_branch: "main",
             clone_branch_directly: true,
-            keychain_name: "ios_keychain",
+            keychain_name: keychain_name,
+            keychain_password: keychain_password,
         )
         update_code_signing_settings(
               use_automatic_signing: false,
@@ -129,7 +141,7 @@ platform :ios do
         )
     end
     lane :cleanup do
-        delete_keychain(name: "ios_keychain")
+        delete_keychain(name: ci_keychain_name.call)
     end
 end
 

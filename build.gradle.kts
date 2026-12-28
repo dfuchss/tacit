@@ -49,14 +49,14 @@ fun String.substringAfterMarkdownFrontMatter(): String {
 }
 
 val privacyInfoGerman =
-    File("website/content/privacy.de-DE.md").readText().substringAfterMarkdownFrontMatter()
+    file("website/content/privacy.de-DE.md").readText().substringAfterMarkdownFrontMatter()
 val privacyInfoEnglish =
-    File("website/content/privacy.en-US.md").readText().substringAfterMarkdownFrontMatter()
+    file("website/content/privacy.en-US.md").readText().substringAfterMarkdownFrontMatter()
 
 val imprintGerman =
-    File("website/content/imprint.de-DE.md").readText().substringAfterMarkdownFrontMatter()
+    file("website/content/imprint.de-DE.md").readText().substringAfterMarkdownFrontMatter()
 val imprintEnglish =
-    File("website/content/imprint.en-US.md").readText().substringAfterMarkdownFrontMatter()
+    file("website/content/imprint.en-US.md").readText().substringAfterMarkdownFrontMatter()
 
 group = "org.fuchss.matrix"
 version = appSuffixedVersion
@@ -79,6 +79,16 @@ val buildFlavor =
 registerMultiplatformLicensesTasks { licenseTask, target, variant ->
     // TODO: move this into c2x-conventions eventually
     val targetName = target.targetName
+    val licenseFile = licenseTask.flatMap { it.outputFile }
+    val appId = appId
+    val tacitVersion = tacitVersion
+    val buildFlavor = buildFlavor
+    val appName = appName
+    val appHomepage = appHomepage
+    val imprintGerman = imprintGerman
+    val imprintEnglish = imprintEnglish
+    val privacyInfoGerman = privacyInfoGerman
+    val privacyInfoEnglish = privacyInfoEnglish
     val buildConfigTask =
         tasks.register("generateBuildConfig${targetName.capitalized()}${variant.capitalized()}") {
             dependsOn(licenseTask)
@@ -93,7 +103,7 @@ registerMultiplatformLicensesTasks { licenseTask, target, variant ->
                     .dir(appId.replace(".", "/"))
                     .file("BuildConfig.kt")
                 val quotes = "\"\"\""
-                val licencesString = licenseTask.get().outputFile.get().asFile.readText()
+                val licencesString = licenseFile.get().asFile.readText()
                     .replace("$", "\${'$'}")
                     .replace(quotes, "")
 

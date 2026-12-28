@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Updated to Tammy 26.12.2 (Trixnity Messenger 4.13.0)
+
 ### Fixed
 
 ## 26.12.1-tacit.1
